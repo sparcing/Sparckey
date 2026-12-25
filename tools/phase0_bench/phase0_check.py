@@ -228,7 +228,7 @@ def read_text(port, seconds, stop_at=()):
                 return
 
 
-def run_self_test(port):
+def run_self_test(port, show=print):
     # Stop any earlier run and let its leftover packets drain.
     send(port, "")
     send(port, "STOP")
@@ -241,7 +241,7 @@ def run_self_test(port):
         for line in read_text(port, 5.0, ["SELFTEST PASS", "SELFTEST FAIL"]):
             begun = begun or line == "SELFTEST BEGIN"
             if begun and line and not line.startswith("SELFTEST"):
-                print(line)
+                show(line)
             if begun and line.startswith("SELFTEST P"):
                 return True
             if begun and line.startswith("SELFTEST F"):
