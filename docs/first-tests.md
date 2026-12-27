@@ -84,15 +84,3 @@ If it misses soft taps, drag the slider left. If random bumps get through, drag 
 
 When you're done, close the window and send the team the score and the slider's final value. The default setting has only
 been tried on simulated data, so real results matter even if they're bad.
-
-## Common problems
-
-| Problem | Fix |
-|---|---|
-| `Could not tell which port is the ESP32` | Add your port to the command, such as `--port COM5` |
-| The port is busy or access is denied | Close `idf.py monitor` and any other test, because only one program can use the port |
-| `The ESP32 did not answer` | Check the port, press **RESET** and try again. If that fails, flash it again |
-| The glove test says the self-test failed | Keep your hand still while it starts, then check the cable of the IMU it names |
-| The window says data was lost, or there is no data from an IMU | A cable is loose, often from bending your fingers |
-
-To save runs and tune the settings, see the [tap test README](../tools/tap_test/README.md).
