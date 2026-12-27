@@ -57,7 +57,11 @@ static bool check_mux_channels(bench_t *bench)
         return false;
     }
 
-    ok = !answers(bench, IMU_I2C_ADDR_DEFAULT) && !answers(bench, IMU_I2C_ADDR_ALTERNATE);
+    const esp_err_t default_probe = i2c_master_probe(bench->i2c, IMU_I2C_ADDR_DEFAULT, PROBE_TIMEOUT_MS);
+    const esp_err_t alternate_probe = i2c_master_probe(bench->i2c, IMU_I2C_ADDR_ALTERNATE, PROBE_TIMEOUT_MS);
+    printf("       Closed-channel probe 0x%02X: %s\n", IMU_I2C_ADDR_DEFAULT, esp_err_to_name(default_probe));
+    printf("       Closed-channel probe 0x%02X: %s\n", IMU_I2C_ADDR_ALTERNATE, esp_err_to_name(alternate_probe));
+    ok = default_probe != ESP_OK && alternate_probe != ESP_OK;
     if (!check(ok, "Step 2: no IMU answers while all channels are closed")) {
         printf("       Hint: an IMU is plugged into the mux's main connector instead of a numbered one.\n");
     }
