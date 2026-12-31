@@ -722,7 +722,7 @@ keyboardless-keyboard/
     host_tests/      # tests for the plain C code, run on a laptop
   ml/                # Python: data loading, training, evaluation, notebooks
   host/              # Windows recording app and tray app
-  data/              # recordings (gitignored; stored in a shared drive)
+  data/              # recordings (in git, under nicknames)
   tools/             # scripts: flashing, log conversion, latency analysis
 ```
 
@@ -771,6 +771,7 @@ keyboardless-keyboard/
 | 2026-12-18 | Surface typing first; mid-air typing is a stretch goal | Surface taps give a clear signal and feedback; air typing is harder |
 | 2026-12-22 | I2C with muxes for every breakout-board prototype; SPI on the custom PCB | I2C is fast enough at 416 Hz, we have the muxes, and it needs fewer wires and pins. The bus then changes only once, when the hardware changes anyway |
 | 2026-12-22 | Phase 0 runs on the ESP32-S3-WROOM-1 dev board with 1 mux and 3 IMUs | We already have these parts; same chip as the XIAO, but too big for the wrist |
+| 2026-12-31 | Recordings go in git, under the nicknames JC, TM and CJ | They're small (about 5 MB compressed for a 6-minute session), and everyone trains on the same data. The repo is public, so no real names |
 
 ---
 

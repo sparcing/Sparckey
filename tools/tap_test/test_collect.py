@@ -110,6 +110,11 @@ class Prompts(WindowTest):
                 self.assertEqual(self.window.page, "setup")
                 self.assertIn(words, self.window.message.cget("text"))
 
+    def test_nicknames_are_saved_in_capitals(self):
+        """Or JC and jc would look like two people."""
+        self.begin(name=" jc ")
+        self.assertIn("_JC_", self.window.link.recording.folder.name)
+
     def test_keys_can_be_chosen(self):
         self.assertEqual(self.window.keys, set("yuhjnmb"))
         self.window.toggle("b")

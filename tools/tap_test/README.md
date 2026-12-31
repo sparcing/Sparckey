@@ -53,14 +53,17 @@ python collect.py --demo      # no glove needed: see how it works, nothing is sa
 python collect.py             # the real thing (add --port COM5 if it can't find the board)
 ```
 
-1. Type your name, and choose the keys you **normally** press with that index finger. Leave out the others.
+1. Type your nickname (JC, TM or CJ), and choose the keys you **normally** press with that index finger. Leave out the others.
 2. Click Start, and keep your hand still until a big letter appears.
 3. Press each letter with your index finger, at your normal speed. A wrong key isn't counted. If you used the wrong
    finger, press Backspace to take that tap back.
 4. Do at least 3 sessions. Take the glove off and put it back on before each one.
 
-Each session is a folder in `data/` named like `2026-12-31_userA_indexkeys_01`. Learn from `labels.csv`, which has only
-the good taps. `keys.csv` also has the wrong presses. `data/` isn't in git, so copy the folders to the shared drive.
+Each session is a folder in `data/` named like `2026-12-31_JC_indexkeys_01`. Learn from `labels.csv`, which has only
+the good taps. `keys.csv` also has the wrong presses.
+
+Commit and push your session folders when you're done. This repo is public and `keys.csv` has every key you pressed in
+the window, so use your nickname and never type anything private into it.
 
 ## Tests that don't need hardware
 

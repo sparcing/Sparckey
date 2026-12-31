@@ -130,7 +130,7 @@ class Collector:
         self._new_page("setup")
         row = self.tk.Frame(self._page, bg=self.SURFACE)
         row.pack(fill="x")
-        for text, variable, width in (("Your name", self.name, 16), ("Taps per key", self.taps_each, 5)):
+        for text, variable, width in (("Nickname", self.name, 8), ("Taps per key", self.taps_each, 5)):
             self.tk.Label(row, text=text, bg=self.SURFACE, font=("Segoe UI", 11)).pack(side="left", padx=(0, 8))
             entry = self.tk.Entry(row, textvariable=variable, width=width, font=("Segoe UI", 11))
             entry.pack(side="left", padx=(0, 24))
@@ -158,10 +158,10 @@ class Collector:
                 self._tile(key, self.GREY, self.GREY, self.INK_2)
 
     def start(self):
-        name, taps_each = self.name.get().strip(), self.taps_each.get().strip()
+        name, taps_each = self.name.get().strip().upper(), self.taps_each.get().strip()
         problem = ""
         if not name.isalnum():
-            problem = "Type your name first, using only letters and numbers."
+            problem = "Type your nickname first, using only letters and numbers."
         elif not (taps_each.isdecimal() and 1 <= int(taps_each) <= 500):
             problem = "Taps per key must be a number from 1 to 500."
         elif not self.keys:
