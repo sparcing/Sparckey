@@ -616,6 +616,7 @@ data/
   2026-12-20_userA_keyboard_01/
     imu.csv          # timestamp_us, sensor_id, ax, ay, az, gx, gy, gz
     keys.csv         # timestamp_us, key, down/up  (keyboard sessions)
+    labels.csv       # timestamp_us, key          (collect.py sessions: only the good taps)
     prompts.csv      # timestamp_us, phrase       (printed-keyboard sessions)
     meta.json        # user, hand, surface, firmware version, glove version, notes
 ```

@@ -43,6 +43,25 @@ Runs go in `data/`, in the format from section 12 of the master spec. The window
 while it is selected, so never type anything private into it. To judge new settings fairly, test them on a new run,
 not on the ones they were tuned on.
 
+## Collect index-key data
+
+This records labelled presses, so we can find out whether the glove can tell one index-finger key from another.
+Use the same glove setup as above, and a real keyboard.
+
+```
+python collect.py --demo      # no glove needed: see how it works, nothing is saved
+python collect.py             # the real thing (add --port COM5 if it can't find the board)
+```
+
+1. Type your name, and choose the keys you **normally** press with that index finger. Leave out the others.
+2. Click Start, and keep your hand still until a big letter appears.
+3. Press each letter with your index finger, at your normal speed. A wrong key isn't counted. If you used the wrong
+   finger, press Backspace to take that tap back.
+4. Do at least 3 sessions. Take the glove off and put it back on before each one.
+
+Each session is a folder in `data/` named like `2026-12-31_userA_indexkeys_01`. Learn from `labels.csv`, which has only
+the good taps. `keys.csv` also has the wrong presses. `data/` isn't in git, so copy the folders to the shared drive.
+
 ## Tests that don't need hardware
 
 From the repo root:

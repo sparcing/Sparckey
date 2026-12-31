@@ -152,7 +152,7 @@ class WholeProgram(unittest.TestCase):
         with mock.patch.object(tt.pc, "STALL_SECONDS", 0.5):
             run.go()
         silence = {imu: run.clock() - at for imu, at in run.link.heard.items()}
-        self.assertGreater(silence[THUMB], tt.Window.SILENT_S)
+        self.assertGreater(silence[THUMB], tt.GloveLink.SILENT_S)
         self.assertLess(silence[INDEX], 0.1)
 
     def test_failed_self_test_says_so(self):

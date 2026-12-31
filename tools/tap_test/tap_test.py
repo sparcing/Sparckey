@@ -71,7 +71,7 @@ class BoardClock:
 class Recording:
     """One folder in data/, in the format from section 12 of the master spec."""
 
-    def __init__(self, root, user, hand, session, firmware):
+    def __init__(self, root, user, hand, session, firmware, **more_meta):
         start = f"{date.today()}_{user}_{session}_"
         number = 1
         while (root / f"{start}{number:02}").exists():
@@ -80,7 +80,7 @@ class Recording:
         self.folder.mkdir(parents=True)
         (self.folder / "meta.json").write_text(json.dumps({
             "user": user, "hand": hand, "surface": session, "firmware_version": firmware,
-            "glove_version": "3 IMUs: hand, thumb, index", "notes": "",
+            "glove_version": "3 IMUs: hand, thumb, index", "notes": "", **more_meta,
         }, indent=2) + "\n", encoding="utf-8")
 
         self._imu_file = open(self.folder / "imu.csv", "w", newline="", encoding="utf-8")
@@ -124,6 +124,8 @@ class GloveLink(threading.Thread):
     ("stopped", reason)   nothing more will come; reason is "" if we asked it to stop
     """
 
+    SILENT_S = 1.0
+
     def __init__(self, port, settings=Settings(), open_recording=None, now=time.perf_counter, seconds=math.inf):
         super().__init__(daemon=True)
         self.events = queue.SimpleQueue()
@@ -146,6 +148,14 @@ class GloveLink(threading.Thread):
     def problems(self):
         c = self.checker
         return c.missing + c.overruns + c.bus_errors + c.corrupt + c.unexpected + self.reader.damaged
+
+    def silence(self):
+        """Says which IMUs have stopped sending, or "" if they all still are."""
+        silent = [imu for imu, at in self.heard.items() if self._now() - at > self.SILENT_S]
+        if not silent:
+            return ""
+        names = " and ".join(f"{IMU_NAMES[imu]} (mux channel {imu})" for imu in silent)
+        return f"No data from the {names} IMU. Check its cable, then start again."
 
     def run(self):
         reason = ""
@@ -205,7 +215,6 @@ class Window:
     SURFACE, INK, INK_2, BAR, TRACK, BAD = "#ffffff", "#191919", "#666666", "#257de0", "#cce3fd", "#b3261e"
     ROWS = (INDEX, THUMB, HAND)
     BAR_LEFT, BAR_WIDTH, FULL_G = 80, 460, 8.0
-    SILENT_S = 1.0
 
     def __init__(self, root, link, hand="right", demo=None, now=time.perf_counter):
         import tkinter as tk
@@ -371,10 +380,9 @@ class Window:
         self.score_label.configure(text=describe(self.score))
 
     def _show_health(self):
-        silent = [imu for imu, at in self.link.heard.items() if self.now() - at > self.SILENT_S]
-        if silent:
-            names = " and ".join(f"{IMU_NAMES[imu]} (mux channel {imu})" for imu in silent)
-            text, color = f"No data from the {names} IMU. Check its cable, then start again.", self.BAD
+        silence = self.link.silence()
+        if silence:
+            text, color = silence, self.BAD
         elif self.link.problems:
             text, color = f"Ready, but data was lost {self.link.problems} times. Check the cables.", self.BAD
         else:
@@ -438,6 +446,9 @@ def run_tune(folders):
     recordings = []
     for folder in folders or sorted(path.parent for path in DATA.glob("*/meta.json")):
         knocks, presses, meta = load_recording(folder)
+        if "finger" in meta:
+            print(f"{folder.name}: skipped, because collect.py made it to tell keys apart, not to find taps")
+            continue
         if meta["surface"] == "table" or (meta["surface"] == "keyboard" and not presses):
             print(f"{folder.name}: skipped, because it has no key presses to check against")
             continue
@@ -458,6 +469,21 @@ def a_name(text):
     if not text.isalnum():
         raise argparse.ArgumentTypeError("use only letters and numbers")
     return text
+
+
+def with_port(args, run):
+    """Opens the glove's serial port and calls run(port), or says why it can't."""
+    try:
+        import serial
+    except ImportError:
+        print("pyserial is missing. Run: pip install -r requirements.txt", file=sys.stderr)
+        return 2
+    try:
+        with pc.open_port(args.port or pc.find_port(), args.baud) as port:
+            return run(port)
+    except (pc.BenchError, serial.SerialException) as error:
+        print(f"Could not start: {error}", file=sys.stderr)
+        return 2
 
 
 def main():
@@ -489,17 +515,7 @@ def main():
         glove = FakeGlove()
         return run_window(glove, args, glove)
 
-    try:
-        import serial
-    except ImportError:
-        print("pyserial is missing. Run: pip install -r requirements.txt", file=sys.stderr)
-        return 2
-    try:
-        with pc.open_port(args.port or pc.find_port(), args.baud) as port:
-            return run_window(port, args)
-    except (pc.BenchError, serial.SerialException) as error:
-        print(f"Could not start: {error}", file=sys.stderr)
-        return 2
+    return with_port(args, lambda port: run_window(port, args))
 
 
 if __name__ == "__main__":
