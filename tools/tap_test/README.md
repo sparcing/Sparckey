@@ -59,10 +59,19 @@ python collect.py             # the real thing (add --port COM5 if it can't find
    finger, press Backspace to take that tap back.
 4. Do at least 3 sessions. Take the glove off and put it back on before each one.
 
-Each session is a folder in `data/` named like `2026-12-31_JC_indexkeys_01`. Learn from `labels.csv`, which has only
+Each session is a folder in `data/` named like `2026-12-31_[nickname]_indexkeys_01`. Learn from `labels.csv`, which has only
 the good taps. `keys.csv` also has the wrong presses.
 
-Commit and push your session folders when you're done. This repo is public and `keys.csv` has every key you pressed in
+When you're done, share your sessions from the Sparckey folder, with your own nickname in place of `[nickname]`:
+
+```
+git pull
+git add data
+git commit -m "Add [nickname] index key recordings"
+git push
+```
+
+This repo is public and `keys.csv` has every key you pressed in
 the window, so use your nickname and never type anything private into it.
 
 ## Tests that don't need hardware
