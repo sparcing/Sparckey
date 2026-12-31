@@ -8,8 +8,8 @@ Answers one question: can the ESP32 read three IMUs through one mux at 416 Hz wi
 |---|---|
 | ESP32 3V3 | Mux 3.3V (**not** 5 V) |
 | ESP32 GND | Mux GND |
-| ESP32 GPIO8 | Mux SDA |
-| ESP32 GPIO9 | Mux SCL |
+| ESP32 GPIO4 | Mux SDA |
+| ESP32 GPIO5 | Mux SCL |
 | Mux connectors 0, 1, 2 | IMU 0, 1, 2 (one plug-in cable each) |
 
 Don't plug an IMU into the mux's main connector. Pin numbers live in `components/board/include/board.h`.
