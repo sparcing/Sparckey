@@ -621,6 +621,13 @@ data/
     meta.json        # user, hand, surface, firmware version, glove version, notes
 ```
 
+### How we find the good taps
+
+- `imu.csv` has every IMU reading from the whole session, including mistakes and resting.
+- `labels.csv` has only the good taps: the time, and the key that was pressed. A tap is good if the key matched the letter on the screen and wasn't taken back with Backspace.
+
+To get the training data, loop through `labels.csv`. For each tap, find the same time in `imu.csv` and take the acceleration and gyroscope readings from just before to just after it (about 100–200 ms in total). Those readings plus the key are one training example. Mistakes are still in `imu.csv`, but nothing in `labels.csv` points to them, so they are never used.
+
 ### Rules
 
 - Record from **at least 3 people** (the whole team), more in Phase 4.
