@@ -1,6 +1,6 @@
 # Keyboardless Keyboard: Master Spec
 
-**Status:** Draft v0.2 · **Last updated:** 2026-12-22 · **Team:** 3 people · **Primary dev OS:** Windows
+**Status:** Draft v0.2 · **Last updated:** 2027-01-02 · **Team:** 3 people · **Primary dev OS:** Windows
 
 This is the single reference for the project: what we are building, the parts, the firmware, the model, the laptop app, known limits, the order of work, and the budget. Update it when a decision changes, and log the change in [Decision log](#18-decision-log).
 
@@ -240,12 +240,14 @@ Two rules keep the later board and bus changes small:
 
 | Task | Core | Rate | Job |
 |---|---|---|---|
-| `sensor_task` | 1 | Every ~10 ms | Reads all IMU FIFOs through the muxes and timestamps the samples |
+| `sensor_task`, one per I2C bus | 1 | Every ~10 ms | Reads the FIFOs of the IMUs on its bus and timestamps the samples |
 | `tap_task` | 1 | Per new data | Runs the tap detector and per-tap model, and emits key probabilities |
 | `decoder_task` | 0 | Per tap | Updates the candidate words and picks the best-guess letter and the word on space |
 | `output_task` | 0 | Per event | Sends HID keystrokes over USB or BLE, and data packets to the laptop app |
 | `link_task` | 0 | Continuous | Left-to-right glove link (right glove only receives) |
 | `ui_task` | 0 | Per event | Haptic feedback, mode gestures, battery level, status LED |
+
+**Why one sensor task per bus:** a read makes its task wait until the bus is done. With a single task, the second bus would sit idle until the first one finished. One IMU takes about 2 ms to read (measured), so six in a row would take 12 ms of every 10 ms. With two tasks, both buses move data at the same time. Only `output_task` sends data to the laptop, so packets never get mixed up.
 
 ### 5.2 Processing pipeline
 
@@ -289,8 +291,9 @@ There are two parts, and they run in different places.
 
 ### 6.1 Per-tap key model
 
-- **Architecture:** start with a small 1D convolutional network (a few thousand to tens of thousands of parameters). Compare it against a non-neural baseline (gradient-boosted trees on hand-made features) so we know the network is earning its place.
-- **Output classes:** the keys of one hand in QWERTY touch typing (about 15 letters per hand, plus space for the thumbs, backspace and enter). Each hand has its own model.
+- **Architecture:** start with a small 1D convolutional network (a few thousand to tens of thousands of parameters). Compare it against two simpler models, LDA (a weighted sum of the readings for each key) and gradient-boosted trees on hand-made features, so we know the network is earning its place. If it doesn't clearly win, keep the simpler one.
+- **Score to beat:** in a quick test, LDA picked the right key out of 7 index-finger keys 91% of the time, and had it in its top 2 99% of the time. That was one person, one session, on a real keyboard with the old sensor positions, so expect lower scores on new sessions and people.
+- **Output classes:** every key that people actually press with that hand, with any finger, plus space, backspace and enter. This is not the fixed touch-typing set: many people press B with the right hand, so B can belong to both hands. Each hand has its own model, and it can only recognise habits that are in its training data or the user's calibration.
 - **Size target for the chip:** under 100 KB after 8-bit quantization, under 5 ms per tap.
 - **Training data:** see [section 12](#12-data-collection-plan).
 
@@ -479,8 +482,8 @@ WROOM-1 -> I2C bus 0 (400 kHz) -> Mux A (0x70) -> ch0: IMU 0, ch1: IMU 1, ch2: I
 |---|---|---|
 | WROOM-1 3V3 | Mux 3.3V | Not 5 V |
 | WROOM-1 GND | Mux GND | |
-| WROOM-1 GPIO8 | Mux SDA | Our choice of pin; other free GPIOs work too |
-| WROOM-1 GPIO9 | Mux SCL | Same |
+| WROOM-1 GPIO4 | Mux SDA | Our choice of pin; other free GPIOs work too |
+| WROOM-1 GPIO5 | Mux SCL | Same |
 | Mux ch0, ch1, ch2 | IMU 0, 1, 2 | One STEMMA QT cable each. Leave every IMU at its default address (0x6A) |
 
 | Person | Tasks |
@@ -779,6 +782,9 @@ keyboardless-keyboard/
 | 2026-12-22 | I2C with muxes for every breakout-board prototype; SPI on the custom PCB | I2C is fast enough at 416 Hz, we have the muxes, and it needs fewer wires and pins. The bus then changes only once, when the hardware changes anyway |
 | 2026-12-22 | Phase 0 runs on the ESP32-S3-WROOM-1 dev board with 1 mux and 3 IMUs | We already have these parts; same chip as the XIAO, but too big for the wrist |
 | 2026-12-31 | Recordings go in git, under the nicknames JC, TM and CJ | They're small (about 5 MB compressed for a 6-minute session), and everyone trains on the same data. The repo is public, so no real names |
+| 2026-12-31 | The bench board's mux is wired to GPIO 4 (SDA) and GPIO 5 (SCL), not 8 and 9 | Matches the real wiring, and `board.h` |
+| 2027-01-02 | One sensor task per I2C bus | A single task would read the buses one after the other, which is too slow for six IMUs |
+| 2027-01-02 | Each hand learns the keys its user presses with it, not a fixed touch-typing set | People type differently, for example B with the right index finger |
 
 ---
 
